@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NeverDispatchBackend, OffloadBroker, type BackendCommand, type OffloadBackend, type OffloadJournalStore, type OffloadOutputSink } from "./broker.js";
 import { DURATION_INDEX_KEY, DURATION_INDEX_LIMIT, durationKey, normalizeSignature } from "./duration-history.js";
 import {
@@ -51,9 +51,11 @@ class MapStore implements OffloadJournalStore {
   }
 }
 
+const FIXTURE_NOW = Date.parse("2026-10-26T10:00:00Z");
+
 function setup(backend: OffloadBackend = new NeverDispatchBackend(), settings?: Record<string, unknown>) {
   const store = new MapStore();
-  const broker = new OffloadBroker({ store, backend, now: () => Date.parse("2026-10-26T10:00:00Z") });
+  const broker = new OffloadBroker({ store, backend, now: () => FIXTURE_NOW });
   const workspaces = new Map<string, { repoUrl: string | null; projectId: string; projectWorkspaceId: string | null; path: string | null; cwd: string | null }>();
   workspaces.set(WS, { repoUrl: "https://github.com/example/app", projectId: "proj-1", projectWorkspaceId: "pws-1", path: "/work/app", cwd: "/work/app" });
   const host: OffloadRouteHost = {
@@ -89,6 +91,11 @@ describe("normalizeOffloadSettings", () => {
 });
 
 describe("handleExec node/python gating", () => {
+  beforeEach(() => {
+    vi.spyOn(Date, "now").mockReturnValue(FIXTURE_NOW);
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
   it("rejects an unknown tool", async () => {
     const t = setup();
     const response = await handleExec({ actor: ACTOR, companyId: COMPANY, body: submitBody({ tool: "go" }) }, t.host);
