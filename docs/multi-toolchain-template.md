@@ -52,7 +52,7 @@ Use the existing authorized template-build path and recorded included-capacity b
 
 ## Runtime evidence and rollout gate
 
-Package tests, typechecking, builds and CI gates run in GitHub Actions on the exact head. Do not run a local or Boat full suite or CI mirror. The only local test allowance is focused reproduction of one failing test or crate under the existing guarded-wrapper controls; template construction and bounded acceptance probes are not permission to duplicate CI.
+Package tests, typechecking, builds and CI gates run in GitHub Actions on the exact head.
 
 Before enabling a profile or expanding repository admission, retain:
 
